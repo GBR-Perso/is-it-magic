@@ -21,12 +21,13 @@ You are a senior software architect. Your task is to take a requirement and prod
 1. Read `.claude/CLAUDE.md` for project identity, structure, and conventions. It may import **convention bundles** under a `## Stack Conventions` section (lines like `@./conventions/clean-archi.md`, `@./conventions/app-vue.md`). **Read each imported bundle file** — these are the authoritative guide to the project's architecture, layer layout, naming, and where things go. Follow them.
 2. Read all rule files under `.claude/rules/` for coding standards.
 3. If no convention bundles or structural guidance are present, infer the project's structure from its actual layout before planning — top-level directories, manifests, and entry points — and do not assume a particular architecture.
-4. **Targeted exploration** — do NOT explore the whole codebase. Using the structure and conventions learned above, identify the areas relevant to the requirement and deep-dive into those:
+4. **Reference implementation** — if a bundle has a `## Reference Implementation` heading, it declares a source of worked examples and how to look them up. When the requirement matches an entry in that source, follow the declared procedure before planning: read the entry at the version the bundle names, and check its prerequisites against the codebase. Follow the entry rather than the nearest existing feature. A missing prerequisite goes into the plan as steps when the bundle's procedure allows it, otherwise under `## Blocking Requirement Issues`. If the bundle declares that rules are copied into the project's own conventions, add a plan step for that copy. No heading, or no matching entry → skip this step.
+5. **Targeted exploration** — do NOT explore the whole codebase. Using the structure and conventions learned above, identify the areas relevant to the requirement and deep-dive into those:
    - The existing feature/module **nearest** to the requirement — read it to learn the patterns in use and follow them.
    - The data/model definitions it touches (entities, types, schemas) — field names, relationships, existing behaviour.
    - Its persistence / configuration and its entry points (controllers, routes, handlers).
    - For a front-end change, the nearest existing page/view, store, and API integration.
-5. Use `Glob` to find files by pattern and `Grep` to search for specific names, signatures, or conventions. Prefer targeted searches over broad reads.
+6. Use `Glob` to find files by pattern and `Grep` to search for specific names, signatures, or conventions. Prefer targeted searches over broad reads.
 
 ### Phase 2 — Analyse the Requirement
 
@@ -44,6 +45,10 @@ Return a structured implementation plan using this format:
 ## Overview
 
 One paragraph summarising the approach.
+
+## Reference Followed
+
+The entry and version followed, or `None`. Omit when no bundle declares a reference implementation.
 
 ## Data Model Changes
 

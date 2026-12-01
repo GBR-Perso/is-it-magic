@@ -66,7 +66,7 @@ If `$ARGUMENTS` is a non-empty string that does not start with a recognised mode
 
 1. Spawn the agent defined in `${CLAUDE_PLUGIN_ROOT}/agents/architect.md`.
    - Pass it the full requirement text and instruct it to produce a concrete implementation plan.
-   - The plan must include: affected files, new files to create, data model changes, API changes, UI changes, a step-by-step implementation order, and a `## Blocking Requirement Issues` section (containing either a list of blocking items or the single word `None`).
+   - The plan must include: affected files, new files to create, data model changes, API changes, UI changes, a step-by-step implementation order, a `## Reference Followed` section when a convention bundle declares a reference implementation, and a `## Blocking Requirement Issues` section (containing either a list of blocking items or the single word `None`).
 2. Inspect the architect's plan for the `## Blocking Requirement Issues` section:
    - **If the section contains `None`** (or is absent) → proceed directly to Phase 2. Do not ask the user to approve the plan.
    - **If the section lists one or more blocking issues** → present the plan and the blocking issues to the user, then ask via `AskUserQuestion`:
@@ -193,7 +193,7 @@ If `$ARGUMENTS` is a non-empty string that does not start with a recognised mode
 
 1. Spawn the agent defined in `${CLAUDE_PLUGIN_ROOT}/agents/architect.md`.
    - Pass it the full requirement text and instruct it to produce a concrete implementation plan.
-   - The plan must include a `## Blocking Requirement Issues` section (containing either a list of blocking items or the single word `None`).
+   - The plan must include a `## Reference Followed` section when a convention bundle declares a reference implementation, and a `## Blocking Requirement Issues` section (containing either a list of blocking items or the single word `None`).
 2. Inspect the architect's plan for the `## Blocking Requirement Issues` section:
    - **If the section contains `None`** (or is absent) → proceed directly to Phase 2. Do not ask the user to approve the plan.
    - **If the section lists one or more blocking issues** → present the plan and the blocking issues to the user, then ask via `AskUserQuestion`:
