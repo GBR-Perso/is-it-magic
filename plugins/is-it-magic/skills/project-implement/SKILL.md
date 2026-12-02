@@ -149,7 +149,7 @@ If `$ARGUMENTS` is a non-empty string that does not start with a recognised mode
 9. **Spawn reviewers** — quality first and alone, then the read-only reviewers in parallel, never overlapping:
     - 9a. Spawn the **code-quality reviewer** (`${CLAUDE_PLUGIN_ROOT}/agents/reviewer-quality.md` — linting, style, rule compliance) alone. Wait for it to fully complete, including its Phase 3 auto-fixes, before spawning anything else.
     - 9b. Once the quality reviewer has returned, spawn the remaining reviewers in parallel per the relevance check:
-      - **Design reviewer**: `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-design.md` — requirement coverage, architectural boundaries, abstraction quality, consistency.
+      - **Design reviewer**: `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-design.md` — requirement coverage, declared boundaries, duplication, consistency, each finding with cited evidence.
       - **Performance reviewer** *(when runtime code changed)*: `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-perf.md` — slow queries, N+1, unbounded loads, expensive loops, missing caching, front-end perf.
 
 10. Collect all reports. Record which reviewers **passed** (no Violations) and which **flagged Violations**. Separately record every Warning and Suggestion — regardless of which reviewer raised it or whether that reviewer otherwise passed — as the **review follow-up list** (file:line, one-line finding, the reviewer's recommendation). Present findings to the user.

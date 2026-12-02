@@ -5,7 +5,7 @@
 
 ## Git
 
-- Prefer `/repo-commit` for commits — it runs tests, applies the conventional format, and gates the push
+- Prefer `/repo-commit` for commits — it applies the conventional format and gates the push; add `test` to run the tests first
 - Conventional commits: `type(scope): description` (feat / fix / chore / refactor) — applies to direct commits too
 - Commit directly on `main` — commits may span multiple concerns — **unless a project rule requires otherwise, in which case the project rule takes precedence**
 - Never push to remote without user confirmation

@@ -1,6 +1,6 @@
 ---
 name: repo-deploy
-description: Trigger one or more GitHub Actions workflows via workflow_dispatch on a target repo, then watch each run to the end and report whether it succeeded, with the failing step when it did not. Resolves workflow shortnames by matching against the repo's discovered workflows and auto-detects required inputs. Pass no-watch to return as soon as the runs are queued. Fires immediately when the user invokes it directly with scope and all required inputs (including environment) fully specified — even for prod; otherwise gates firing behind explicit confirmation.
+description: Trigger one or more GitHub Actions workflows via workflow_dispatch on a target repo, then watch each run to the end and report whether it succeeded, with the failing step when it did not. Given only an environment (`/repo-deploy qa`, `/repo-deploy prod`), it releases the app: it works out which parts (infra, api, web, mcp…) changed since their last successful deploy there, runs the infra plan first if needed, stops on any destroy, replacement or security-sensitive change, applies a clean plan, holds for the schema scripts, then deploys the changed parts — without asking on qa, after one confirmation on prod. Resolves workflow shortnames by matching against the repo's discovered workflows and auto-detects required inputs. Pass no-watch to return as soon as the runs are queued. Fires immediately when the user invokes it directly with scope and all required inputs (including environment) fully specified — even for prod; otherwise gates firing behind explicit confirmation.
 ---
 
 Trigger GitHub Actions workflows via `workflow_dispatch` on the current repo or a sibling project in the same org.
@@ -20,6 +20,8 @@ The skill resolves the target repo, looks up which workflows match the user's sh
 - `/repo-deploy app on my-service` → trigger the "app" workflow on the repo matching "my-service"
 - `/repo-deploy api mcp on my-service prod` → trigger the "api" and "mcp" workflows on my-service with `environment=prod`
 - `/repo-deploy app no-watch` → trigger the "app" workflow and report as soon as it is queued
+- `/repo-deploy qa` → release to qa: the skill deploys only what changed since the last deploy there, infra first
+- `/repo-deploy prod` → the same on prod, after one confirmation
 
 ## Important rules
 
@@ -28,7 +30,7 @@ Read and follow all rules in `${CLAUDE_PLUGIN_ROOT}/skills/shared/_ux-rules.md`.
 ## Guardrails
 
 - **The confirmation gate is conditional** (see step 6). Fire *without* it only on a **direct, fully-specified user invocation** — the user personally typed `/repo-deploy` with the scope (workflow tokens) and every required input (including `environment`) supplied in the arguments. In **every** other case — programmatic invocation (Claude via the Skill tool, another skill/workflow, or an agent), or any value that was defaulted, asked, or interactively resolved — an explicit confirmation gate is **mandatory**, even for `qa`. When the source is unclear, treat it as programmatic and ask.
-- The **plan/apply sequential gate** (step 6) is a safety mechanism and **always** applies — never auto-chain `plan` → `apply` without reviewing plan output, regardless of how the skill was invoked.
+- The **plan/apply rule** (step 6) **always** applies, regardless of how the skill was invoked: an apply fires only after a fresh plan whose analysis shows no destroy, replacement or security-sensitive change. A clean plan applies on its own only on `qa`; any other environment asks once (ADR-0029).
 - **Never** assume input values (especially `environment`) — read them from the user's arguments, or ask.
 - **Always** verify the target repo exists (`gh repo view`) before firing.
 - **Never** trigger on a branch other than the default branch unless the user explicitly named one.
@@ -46,7 +48,7 @@ Extract from `$ARGUMENTS`:
 - **Branch** — text after `from` or `on branch` (e.g. `from main`, `on branch release/v2`). Defaults to the repo's default branch.
 - **`no-watch`** — skip step 9; the skill stops once the runs are queued.
 
-If no workflow tokens were given, ask via `AskUserQuestion` after step 2 (once the available workflows are known).
+An environment with no workflow token is a **release**: the skill chooses the workflows (step 3). No token and no environment → ask via `AskUserQuestion` after step 2 (once the available workflows are known).
 
 ### 2. Resolve target repo
 
@@ -68,6 +70,8 @@ Run `gh repo view --json nameWithOwner,defaultBranchRef -q '{repo: .nameWithOwne
 
 Store as `TARGET_REPO` (e.g. `myorg/my-service`) and `DEFAULT_BRANCH` (e.g. `main`). If a branch was named in the arguments, it overrides `DEFAULT_BRANCH`.
 
+**Unpushed work.** When the target is the current repo, run `git status --porcelain` and `git log @{u}..HEAD --oneline`. If either lists anything, the deploy will not include it: ask via `AskUserQuestion`, even on a direct invocation, `Deploy what is pushed` / `Stop — I'll commit and push first (/repo-commit)`.
+
 ### 3. Discover workflows on the target repo
 
 Run:
@@ -85,7 +89,7 @@ Resolve the user's tokens against the discovered workflows:
 
 To detect `workflow_dispatch` support, run `gh workflow view <file> --repo <TARGET_REPO> --yaml` and look for `workflow_dispatch:` in the `on:` block.
 
-If no tokens were given in arguments, ask now:
+If no tokens and no environment were given in arguments, ask now:
 
 > "Which workflow(s) do you want to trigger on `<TARGET_REPO>`?"
 >
@@ -93,8 +97,18 @@ If no tokens were given in arguments, ask now:
 
 Store the chosen workflow filenames as `SELECTED_WORKFLOWS`.
 
-**Plan/apply pairs.** After resolving `SELECTED_WORKFLOWS`, check for a plan/apply pair: two selected workflows that share a common stem where one name contains `plan` and the other contains `apply` (e.g. `infra-plan.yml` + `infra-apply.yml`, `terraform-plan.yml` + `terraform-apply.yml`). When such a pair is present, treat it as **sequential** (plan → gate → apply), never parallel — see step 6.
+**Release (an environment, no workflow token).** The skill chooses the workflows (ADR-0029). Only when the target is the current repo; otherwise ask for workflows as above.
 
+1. Candidates: the plan/apply pair, and every `workflow_dispatch` workflow whose filename contains `deploy` and that declares an `environment` input.
+2. For each candidate (the pair counts once, through its apply), find its last successful run on the environment: `gh run list --workflow=<file> --repo <TARGET_REPO> --status success --limit 20 --json headSha,displayTitle`, first run whose `displayTitle` contains `[<env>]` (the template's `run-name`).
+3. Its paths: the `paths:` filter of the CI build workflow named like it (`api-deploy` → `ci-api-build`); else its `working-directory` (for the pair, the plan's), up to the top folder; else the top folder named like it (`api/`). Add the workflow file itself.
+4. `git fetch origin`, then `git diff --quiet <headSha> origin/<branch> -- <paths>`. Exit 0 → unchanged, drop it. No run found, no paths found, an unknown sha, or any other result → keep it: a needless redeploy is harmless, a missed one is not.
+5. Show the outcome, one line per candidate with its reason: `api  deploy  api/ changed since 1a2b3c4`, `web  skip  unchanged since 5d6e7f8`.
+6. Nothing kept → report that the environment is up to date and **stop**.
+
+A manual change made in Azure since the last apply is not detected; name the pair (`infra`) to plan anyway. Named tokens always override the choice.
+
+**Plan/apply pairs.** After resolving `SELECTED_WORKFLOWS`, check for a plan/apply pair: two selected workflows that share a common stem where one name contains `plan` and the other contains `apply` (e.g. `infra-plan.yml` + `infra-apply.yml`, `terraform-plan.yml` + `terraform-apply.yml`). When such a pair is present, it runs **first and sequentially** (plan → analysis → apply), and the other workflows fire only once it has finished or been skipped — see step 6.
 ### 4. Discover each workflow's inputs
 
 For each filename in `SELECTED_WORKFLOWS`, run:
@@ -142,6 +156,8 @@ When all three hold, still **show the summary picture below** (so the user sees 
 
 In **every other case** — programmatic invocation, or any workflow/input that was defaulted, asked, or interactively resolved — the gate is **mandatory**. When the invocation source is unclear, treat it as programmatic and ask.
 
+**A release** (step 3) typed directly: on `qa`, no routine question. On any other environment, **one** question covers the release: asked after the plan's verdict when the plan/apply pair is kept, otherwise now. It names the apply (with its verdict and counts) and every workflow to deploy: `Release` / `Cancel`.
+
 Show the user the full picture:
 
 ```
@@ -168,22 +184,25 @@ Options:
 1. Yes — trigger all *(Recommended)*
 2. Cancel
 
-If the selection contains a **plan/apply pair** (detected in step 3), the gate must be split — and this split **always applies, even on a direct fully-specified invocation** (it is a safety review of plan output, not a routine confirmation):
+If the selection contains a **plan/apply pair** (detected in step 3), the routine gate above covers the plan and the other workflows only. The apply follows this rule, which **always applies, even on a direct fully-specified invocation** (ADR-0029):
 
-- **First gate:** confirm the `plan` workflow only.
-- **After the plan run completes** — poll `gh run list --workflow=<plan-file> --repo <TARGET_REPO> --limit 1` until status is `completed`:
+- Fire the plan alone and poll `gh run list --workflow=<plan-file> --repo <TARGET_REPO> --limit 1` until status is `completed`:
   1. Resolve the run id:
      ```
      gh run list --workflow=<plan-file> --repo <TARGET_REPO> --limit 1 --json databaseId,conclusion -q '.[0]'
      ```
-  2. **If `conclusion` is not `success`** (failure, cancelled, timed out) → do **not** offer apply. Report the failed plan run URL and **stop**.
+  2. **If `conclusion` is not `success`** (failure, cancelled, timed out) → report the failed plan run URL and **stop**. Nothing else fires.
   3. Fetch the plan log and **analyse it** (see **Plan analysis** below). Keep only the resource and summary lines, not the whole log:
      ```
      gh run view <run-id> --repo <TARGET_REPO> --log | grep -E '# .* (will be|must be)|forces replacement|Plan:|No changes|Error|Warning' | head -n 200
      ```
      If nothing matches, the plan format is not Terraform's: read `--log | tail -n 80` instead.
-  4. Present the analysis verdict, then ask the **second** gate to confirm the `apply` workflow.
-- Never auto-chain plan → apply without the second gate.
+- Act on the verdict:
+  - `No changes` → skip the apply; continue with the other workflows.
+  - ❌ **Do not apply** or ⚠️ **Review needed** → **stop**. No apply, and no other workflow fires. List the items. A person who has read the plan can fire the apply workflow on its own.
+  - ✅ **Looks good** on `qa` → fire the apply without asking.
+  - ✅ **Looks good** on any other environment → ask via `AskUserQuestion`, with the verdict and counts in the question: `Apply` / `Cancel`. Cancel fires nothing else. In a release this is the release's one question.
+- Watch the apply to completion before firing the other workflows. A failed apply stops the run.
 
 **Plan analysis.** From the fetched plan log, extract and summarise the proposed changes so the user gets a verdict instead of a raw log. This is Terraform-oriented — adapt to whatever IaC tool the plan actually uses (Terraform, OpenTofu, Pulumi, Bicep/ARM what-if, CloudFormation change set):
 
@@ -198,13 +217,13 @@ Then present one verdict line:
 - ⚠️ **Review needed** — one or more destroys, replacements, or security-sensitive changes; list them explicitly so the user can weigh them.
 - ❌ **Do not apply** — the plan errored, was truncated beyond use, or produced no valid plan.
 
-State plainly that this is an **advisory summary parsed from the plan log**, not a guarantee — the user makes the final call at the second gate. If the log is truncated or the plan format is unrecognised, say so and fall back to showing the tail of the raw plan output rather than inventing a verdict.
+State plainly that this is an **advisory summary parsed from the plan log**, not a guarantee. If the log is truncated or the plan format is unrecognised, the verdict is ❌: say so and show the tail of the raw plan output rather than inventing a verdict.
 
 If any workflow's resolved environment is `prod`, present it prominently in the gate text — but do not require a second prompt unless the user has configured one. The `AskUserQuestion` itself is the prod gate.
 
 ### 7. Fire workflows
 
-After confirmation, fire all selected workflows in parallel (one `Bash` tool call per workflow, all in a single message). Each command:
+After confirmation, and after the plan/apply pair when there is one, fire the remaining selected workflows in parallel (one `Bash` tool call per workflow, all in a single message). Each command:
 
 ```
 gh workflow run <file> --repo <TARGET_REPO> --ref <branch> -f <input>=<value> [-f <input2>=<value2> ...]
@@ -272,4 +291,5 @@ Print:
 - Every selected workflow appears in `gh run list` with status `queued` or `in_progress` and a fresh timestamp.
 - `gh run view <run-id> --repo <TARGET_REPO>` resolves for each printed URL.
 - Unless `no-watch` was given, every run's final conclusion was reported, never only its queued state.
-- No workflow was fired without passing through the step 6 gate — **except** on a direct, fully-specified user invocation, where the routine gate is intentionally skipped (the plan/apply review gate still applies).
+- No workflow was fired without passing through the step 6 gate — **except** on a direct, fully-specified user invocation, where the routine gate is intentionally skipped (the plan/apply rule still applies).
+- No apply fired after a ⚠️ or ❌ verdict, and none outside `qa` without its question.

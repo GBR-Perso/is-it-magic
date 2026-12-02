@@ -1,6 +1,6 @@
 # 0026. Add an inline, test-free commit skill
 
-**Status**: Accepted
+**Status**: Superseded by ADR-0028
 **Date**: 2026-11-09
 
 ## Context

@@ -33,12 +33,16 @@ Where a decision post-dates the review, its own date says so.
 | [0019](0019-give-the-human-reader-a-proactive-door.md) | Give the human-reader path its own proactive door | Accepted | 2026-09-03 |
 | [0020](0020-move-the-investigation-report-into-a-file.md) | Move the investigation report into a file, print an executive digest | Superseded by ADR-0021 | 2026-09-16 |
 | [0021](0021-return-the-investigation-report-to-the-conversation.md) | Return the investigation report to the conversation, move the digest to the end | Accepted | 2026-09-18 |
-| [0022](0022-fork-repo-commit-and-confirm-every-push.md) | Fork repo-commit and confirm every push in the session | Accepted | 2026-10-27 |
+| [0022](0022-fork-repo-commit-and-confirm-every-push.md) | Fork repo-commit and confirm every push in the session | Superseded by ADR-0028 | 2026-10-27 |
 | [0023](0023-run-project-locator-and-scanner-devbox-on-haiku.md) | Run project-locator and scanner-devbox on Haiku | Accepted | 2026-10-27 |
 | [0024](0024-retire-project-port.md) | Retire project-port | Accepted | 2026-10-30 |
 | [0025](0025-explain-on-a-throwaway-scratchpad-page.md) | Explain on a throwaway scratchpad page | Accepted | 2026-11-05 |
-| [0026](0026-add-an-inline-test-free-commit-skill.md) | Add an inline, test-free commit skill | Accepted | 2026-11-09 |
+| [0026](0026-add-an-inline-test-free-commit-skill.md) | Add an inline, test-free commit skill | Superseded by ADR-0028 | 2026-11-09 |
 | [0027](0027-hold-qa-and-prod-deploys-until-project-schema-scripts-are-run.md) | Hold QA and prod deploys until project schema scripts are run | Accepted | 2026-11-20 |
+| [0028](0028-one-inline-commit-skill-tests-on-request.md) | One inline commit skill, tests on request | Accepted | 2026-12-02 |
+| [0029](0029-release-applies-a-clean-qa-plan-without-asking.md) | A release applies a clean QA plan without asking | Accepted | 2026-12-02 |
+| [0030](0030-delete-the-requirement-document-once-implemented.md) | Delete the requirement document once implemented | Accepted | 2026-12-02 |
+| [0031](0031-fold-plugin-commit-into-repo-commit.md) | Fold plugin-commit into repo-commit | Accepted | 2026-12-02 |
 
 ## What is not here
 

@@ -1,6 +1,6 @@
 # 0022. Fork repo-commit and confirm every push in the session
 
-**Status**: Accepted
+**Status**: Superseded by ADR-0028
 **Date**: 2026-10-27
 
 ## Context

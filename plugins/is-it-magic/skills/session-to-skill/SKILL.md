@@ -281,9 +281,9 @@ If **No**:
 
 ```
 Skill saved. When ready to commit, run:
-  /is-it-magic:plugin-commit <actual PLUGIN_REPO_ROOT value>
+  /is-it-magic:repo-commit <actual PLUGIN_REPO_ROOT value>
 ```
 
 Then stop.
 
-If **Yes**: invoke `/is-it-magic:plugin-commit <PLUGIN_REPO_ROOT>`. (This skill ships in the `is-it-magic` plugin, so its sibling `plugin-commit` skill is always available.)
+If **Yes**: invoke `/is-it-magic:repo-commit <PLUGIN_REPO_ROOT>`. (This skill ships in the `is-it-magic` plugin, so its sibling `repo-commit` skill is always available.)

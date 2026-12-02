@@ -133,7 +133,7 @@ Break the implementation into ordered batches. Each phase should be deliverable 
    - "Split into separate documents — this covers too much"
    - "Other"
 
-8. **If "Looks good — save it"**: save the document to `docs/requirements/` with a descriptive filename (e.g. `docs/requirements/evolution-v2-pricing-overhaul.md`).
+8. **If "Looks good — save it"**: save the document to `docs/requirements/` with a descriptive filename (e.g. `docs/requirements/evolution-v2-pricing-overhaul.md`). When the conversation names the issue this work belongs to (a key such as `ABC-123`), prefix the filename with it: `docs/requirements/ABC-123-pricing-overhaul.md`. The prefix is how a later session finds the issue.
 
 9. **If "Don't save — go straight to implementation"**: take the **transient path** — do **not** write anything to disk.
    - Keep the compiled requirements draft in the conversation as the working brief.
