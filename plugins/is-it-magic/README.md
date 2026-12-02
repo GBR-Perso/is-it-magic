@@ -6,7 +6,7 @@ General-purpose Claude Code plugin providing an AI-assisted development workflow
 
 | Component  | Count | Items                                                                                                                                                                                                                                                                                                                              |
 | ---------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Skills** | 17    | `devbox-init`, `project-investigate`, `project-decide`, `project-requirements`, `project-implement`, `project-upgrade-npm-safe`, `project-upgrade-nuget`, `apply-conventions`, `repo-commit`, `repo-git-env`, `repo-deploy`, `repo-security-scan`, `devbox-scan-secrets`, `devbox-set-context`, `az-query`, `explain`, `session-to-skill` |
+| **Skills** | 18    | `devbox-init`, `project-investigate`, `project-decide`, `project-requirements`, `project-implement`, `project-upgrade-npm-safe`, `project-upgrade-nuget`, `apply-conventions`, `repo-commit`, `repo-git-env`, `repo-deploy`, `repo-security-scan`, `devbox-scan-secrets`, `devbox-set-context`, `devbox-skill-outcomes`, `az-query`, `explain`, `session-to-skill` |
 | **Agents** | 14    | `architect`, `developer`, `test-writer`, `reviewer-quality`, `reviewer-design`, `reviewer-perf`, `codebase-explorer`, `repo-archaeologist`, `project-locator`, `azure-investigator`, `scanner-secrets`, `scanner-injection`, `scanner-exposure`, `scanner-devbox`                            |
 | **Rules**  | 7     | `general`, `csharp-lang`, `typescript-lang`, `infra-lang`, `infra-naming`, `python-lang`, `adr` — synced to `~/.claude/rules/` by `/devbox-init`                                                                                                                                                                                                     |
 
@@ -78,6 +78,7 @@ This syncs all bundled plugin rules into `~/.claude/rules/` so they load globall
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `/devbox-scan-secrets` | Audit the local dev machine for exposed secrets — writes a CSV report to `.claude/secret-audit-<date>.csv`.         |
 | `/devbox-set-context`  | Manage the user-level `contexts.json` manifest describing your GitHub/Azure accounts.                               |
+| `/devbox-skill-outcomes` | Record how skill runs ended on this machine into `<machine>.skill-outcomes.json` (weekly or monthly), or report across machines' files in chat. Publishes nothing. |
 | `/az-query`            | Read-only Azure lookups (app registrations, groups, Key Vault, resources) using natural language.                  |
 
 ### Explanation

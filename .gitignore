@@ -15,3 +15,5 @@ Thumbs.db
 .temp/
 
 *draft.md
+# Python
+__pycache__/
