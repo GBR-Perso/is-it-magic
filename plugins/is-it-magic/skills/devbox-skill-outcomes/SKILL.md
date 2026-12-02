@@ -1,6 +1,6 @@
 ---
 name: devbox-skill-outcomes
-description: "Record how skill runs ended on this machine (weekly or monthly), or report across the machines' record files. Writes only <machine>.skill-outcomes.json into a folder; nothing is published."
+description: "Record how skill runs ended on this machine (weekly or monthly), or report across the machines' record files. Writes only this machine's .skill-outcomes.json file into a folder; nothing is published."
 disable-model-invocation: true
 ---
 
