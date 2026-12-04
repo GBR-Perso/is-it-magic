@@ -24,6 +24,8 @@ Read and follow all rules in `${CLAUDE_PLUGIN_ROOT}/skills/shared/_ux-rules.md`.
 
 No argument means `record` into the default folder (`~/.claude/skill-outcomes/`). `from` and `to` are `YYYY-MM-DD`.
 
+The scan starts where the record file in `out-dir` ends. Once the file lives in a shared folder, pass that folder as `out-dir`; otherwise the whole history is judged again.
+
 ## Running the script
 
 Use `python -I "${CLAUDE_PLUGIN_ROOT}/scripts/skill_outcomes.py" <command> …`. Prefer `python`; if it is missing, try `py -3`, then `python3`.
@@ -37,6 +39,8 @@ Use `python -I "${CLAUDE_PLUGIN_ROOT}/scripts/skill_outcomes.py" <command> …`.
 Run `scan` with `--out-dir`, `--from` and `--to` when given. It writes nothing and prints JSON: `runs[]` (each with `followups[]` and an optional `rerun`) and `kinds[]`.
 
 #### Step 2 — Judge
+
+Read the scan in slices: pipe `scan` into `python -I -c` and print one slice per call. Call `sys.stdout.reconfigure(encoding="utf-8")` first, as the Windows console cannot print every character. Never redirect the scan to a file.
 
 Judge every candidate:
 
@@ -60,7 +64,7 @@ Run `record` with the same options, piping on stdin:
 
 #### Step 4 — Print the result
 
-From the `record` summary print: file path, period, runs per class as a small table, unsure count, and any warnings. End with: `Move this file into your shared folder yourself.`
+From the `record` summary print: file path, period, runs per class as a small table, unsure count, and any warnings. When `out-dir` is the default folder, end with: `Move this file into your shared folder yourself, then pass that folder as out-dir next time.`
 
 ---
 

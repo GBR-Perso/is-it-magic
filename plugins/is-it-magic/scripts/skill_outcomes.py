@@ -17,6 +17,7 @@ DEFAULT_OUT_DIR = Path.home() / ".claude" / "skill-outcomes"
 DEFAULT_PROJECTS_DIR = Path.home() / ".claude" / "projects"
 SUBAGENTS_DIR = "subagents"
 SKIPPED_LINE_PREFIX = '{"type":"api-request'
+WINDOWS_LONG_PATH_PREFIX = "\\\\?\\"
 EXCERPT_LEN = 200
 MAX_FOLLOWUPS = 5
 ID_LEN = 12
@@ -243,9 +244,16 @@ def parse_record(raw: dict) -> "Rec | None":
     return rec
 
 
+def openable(path: Path) -> Path:
+    # Windows refuses a path over 260 characters unless it carries this prefix or long paths are enabled.
+    if sys.platform != "win32" or str(path).startswith(WINDOWS_LONG_PATH_PREFIX):
+        return path
+    return Path(WINDOWS_LONG_PATH_PREFIX + str(path.absolute()))
+
+
 def read_session(path: Path) -> list:
     recs = []
-    with path.open(encoding="utf-8", errors="replace") as handle:
+    with openable(path).open(encoding="utf-8", errors="replace") as handle:
         for line in handle:
             if line.startswith(SKIPPED_LINE_PREFIX):
                 continue

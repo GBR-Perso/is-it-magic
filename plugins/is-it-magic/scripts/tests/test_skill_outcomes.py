@@ -123,6 +123,17 @@ class DetectionTests(TempCase):
         sub.save(self.projects / "proj" / "s1" / so.SUBAGENTS_DIR, "agent")
         self.assertEqual([r.skill for r in self.context().runs], ["p:one", "p:two"])
 
+    @unittest.skipUnless(sys.platform == "win32", "Windows path limit")
+    def test_session_path_over_windows_limit_is_read(self) -> None:
+        t = Transcript("app")
+        t.command("p:one")
+        folder = self.projects / ("d" * (240 - len(str(self.projects))))
+        folder.mkdir()
+        session = so.openable(folder / ("s" * 30 + ".jsonl"))
+        session.write_text("\n".join(json.dumps(line) for line in t.lines) + "\n", encoding="utf-8")
+        self.addCleanup(session.unlink)
+        self.assertEqual([r.skill for r in self.context().runs], ["p:one"])
+
     def test_same_skill_after_human_prompt_is_new_run(self) -> None:
         t = Transcript("app")
         t.command("p:one")
