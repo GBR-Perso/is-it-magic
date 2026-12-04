@@ -58,7 +58,7 @@ This syncs all bundled plugin rules into `~/.claude/rules/` so they load globall
 | `/project-investigate`  | Investigate a codebase or system — bug hunt, analytical question, or full repository archaeology. Always read-only.                                                             |
 | `/project-decide`       | Decision layer between investigation and implementation. Infers debt trajectory, generates 2–4 solution options with pros/cons and effort, and commits to a recommendation. Read-only. |
 | `/project-requirements` | Produce a formal, versioned requirements document for app evolution — never proposes implementation details.                                                                   |
-| `/project-implement`    | Implement a requirement. `full` (default): architect → dev → test → review. `draft`: architect + dev only. `quick`: dev only. Never commits.                                   |
+| `/project-implement`    | Implement a requirement. `full` (default): architect → dev → test → review. `draft`: architect + dev only. `quick`: dev only. A small presentation fix is offered `direct`: edited in the session, no agent. Never commits.                                   |
 | `/apply-conventions`    | Inject generic convention bundles (clean architecture, Vue app, MCP server, …) into this project — copies them into `.claude/` and links them via `@import` in `CLAUDE.md` as guidance. Idempotent. |
 
 ### Repository operations

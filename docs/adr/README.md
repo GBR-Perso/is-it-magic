@@ -43,6 +43,8 @@ Where a decision post-dates the review, its own date says so.
 | [0029](0029-release-applies-a-clean-qa-plan-without-asking.md) | A release applies a clean QA plan without asking | Accepted | 2026-12-02 |
 | [0030](0030-delete-the-requirement-document-once-implemented.md) | Delete the requirement document once implemented | Accepted | 2026-12-02 |
 | [0031](0031-fold-plugin-commit-into-repo-commit.md) | Fold plugin-commit into repo-commit | Accepted | 2026-12-02 |
+| [0032](0032-offer-small-fixes-a-direct-edit.md) | Offer small fixes a direct edit | Accepted | 2026-12-04 |
+| [0033](0033-end-implement-runs-without-a-question.md) | End implement runs without a question | Accepted | 2026-12-04 |
 
 ## What is not here
 

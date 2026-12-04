@@ -7,6 +7,7 @@ description: >
   "draft" = architect + developer, no test loop, no review (fast iteration / POC);
   "quick" = developer only, no architect, no test, no review (lightweight fix);
   "increment" = developer + test loop, no architect, no review (tested change to live code).
+  With no mode given, a small presentation fix is offered "direct": edited in the session, no agent.
   Never commits — always leaves the user to review the diff.
 ---
 
@@ -35,7 +36,11 @@ If `$ARGUMENTS` is a non-empty string that does not start with a recognised mode
 1. Parse `$ARGUMENTS`:
    - Extract the mode keyword if present (`full`, `draft`, `quick`, `increment`).
    - Extract the remainder as the requirement text (may be a path to a requirements document or an inline description).
-2. If no mode keyword was found, ask via `AskUserQuestion`:
+2. If no mode keyword was found and the requirement text is not blank, apply the small-fix test (*Direct mode*). If it holds, ask via `AskUserQuestion`:
+   - Question: "This looks like a small fix. Edit it directly, without agents?"
+   - Options: `Edit directly (Recommended)` → Direct mode; `Choose a mode` → the mode question below.
+
+   If the test fails, or the requirement text is blank, ask via `AskUserQuestion`:
    - Question: "Which implementation mode?"
    - Options:
      - `full — architect → dev → test → review (Recommended)`
@@ -179,9 +184,10 @@ If `$ARGUMENTS` is a non-empty string that does not start with a recognised mode
     - Test results (pass/fail counts)
     - Review outcome (clean / accepted with notes)
     - Review follow-ups (Warnings and Suggestions not looped on): <list, or None>
-14. Ask via `AskUserQuestion`:
-    - `Commit these changes (Recommended)`
-    - `I want to review the changes manually`
+14. If the review left no Warnings, end with one line: "Review the diff. Say commit (or run /repo-commit) when ready." Otherwise ask via `AskUserQuestion`:
+    - `Fix these first (Recommended)` → treat the Warnings as Violations and run step 11's implementation-error path.
+    - `Leave them, I'll review` → end.
+    - `Commit as is` → run `/repo-commit`.
 
 ---
 
@@ -213,12 +219,9 @@ If `$ARGUMENTS` is a non-empty string that does not start with a recognised mode
 5. Present a final summary to the user:
    - What was implemented (files created/modified)
    - The developer's **Build / Verify Status** — a ❌, or a fix budget exhausted under **Deviations from Plan**, is called out explicitly as a red build the user must resolve or promote
-   - A reminder that no tests or reviews were run — this output is draft quality
-6. Ask via `AskUserQuestion`:
-   - `Promote to full — run tests and review now (Recommended)`
-   - `Leave as draft — I'll review manually`
+6. End with one line: "Draft done, not tested or reviewed. Review the diff."
 
-> Selecting "Promote to full" re-enters this skill at Full mode Phase 3 (testing), carrying forward both the developer agent's output and the architect's plan from Draft Phase 1 — the test-writer needs the architect's Test Strategy section to derive test scenarios. `TEST_FIRST_ACTIVE` is not computed on this path (Draft mode has no Testing Policy Detection step) and defaults to `false`: Draft already implemented the behaviour directly, with no stubs, so RED→GREEN cannot be retrofitted. Phase 3 runs its `TEST_FIRST_ACTIVE = false` flow — test-writer runs once, as today.
+> If the user then asks to promote to full, the skill re-enters at Full mode Phase 3 (testing), carrying forward both the developer agent's output and the architect's plan from Draft Phase 1 — the test-writer needs the architect's Test Strategy section to derive test scenarios. `TEST_FIRST_ACTIVE` is not computed on this path (Draft mode has no Testing Policy Detection step) and defaults to `false`: Draft already implemented the behaviour directly, with no stubs, so RED→GREEN cannot be retrofitted. Phase 3 runs its `TEST_FIRST_ACTIVE = false` flow — test-writer runs once, as today.
 
 ---
 
@@ -241,6 +244,25 @@ If `$ARGUMENTS` is a non-empty string that does not start with a recognised mode
    - A reminder to review the diff before committing
 
 > Quick mode ends here — no confirmation prompt. Review the diff and commit when ready.
+
+**Never commit.** Always end here and leave the user to review and commit.
+
+---
+
+## Direct mode
+
+*The session edits; no agent, no test, no review*
+
+**Small-fix test.** All of these hold:
+- It corrects something already built, typically in this conversation ("align this", "make it outline", "wrong colour").
+- It changes presentation only: layout, style, wording, or swapping in an existing component.
+- It needs no new behaviour, data, API or test.
+- It fits in one or two files.
+
+1. Read the files. If the change now fails the small-fix test, stop before editing and ask the Phase 0 mode question.
+2. Make the edit with `Read` and `Edit`, applying the developer agent's UI-reuse step (`${CLAUDE_PLUGIN_ROOT}/agents/developer.md`, Phase 2).
+3. Run the checks the developer agent's Phase 3 table lists for the files changed, including the comment-budget command.
+4. Report the files changed and the check results, in two or three lines.
 
 **Never commit.** Always end here and leave the user to review and commit.
 
@@ -292,7 +314,7 @@ If `$ARGUMENTS` is a non-empty string that does not start with a recognised mode
 ## Orchestration Rules
 
 - **Always use `SendMessage`** to continue an existing agent rather than spawning a new one, with two exceptions: the test-writer, which is always spawned fresh each iteration since it re-analyses changes from scratch; and the developer at each review-loop iteration (step 11), which is spawned fresh so that one developer instance never carries more than one review round — continued across rounds, its context ratchets with no reset. Within a round (the inline fix, the Phase 3 dev↔test loop and the RED→GREEN steps (b) to (e)), the developer is continued via `SendMessage` as normal.
-- **Never apply fixes yourself** — always delegate to the appropriate agent.
+- **Never apply fixes yourself** — always delegate to the appropriate agent. Direct mode is the only exception, and only after the user chose it.
 - **Requirement traceability stays in the reports.** Both the requirements text and the design reviewer's `## Requirement Traceability` table carry `REQ-x.y` ids. When passing either to the developer, state that those ids are for locating the work only — never for writing into source code or comments (see `rules/general.md` → *Comments*).
 - **Never name a precedent for comments or docs.** A brief may point the developer at an existing file for naming or structure, never for its comment or XML-doc style: existing files are the density the budget exists to stop copying.
 - **Comment budget gate.** Pass the command `pwsh -NoProfile -File "${CLAUDE_PLUGIN_ROOT}/scripts/comment-budget.ps1"` (run from the project root) to every developer spawn or continuation, and to the quality reviewer. After each developer run returns, run it yourself: exit 1 is a red **Build / Verify Status**, routed exactly as the current mode routes a red build.
