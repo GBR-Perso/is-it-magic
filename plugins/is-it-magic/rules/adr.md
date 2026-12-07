@@ -25,6 +25,9 @@ docs/adr/
   project's goal / open-decisions doc.
 - One that a future session could plausibly reverse without knowing why it was chosen. A choice
   the code makes obvious needs no ADR.
+- In the repo whose code it governs. A decision only one app or component follows is an ADR in its
+  own repo; the platform repo records it only when one of its own rules, skills or guardrails
+  changes because of it.
 
 ## Writing an ADR
 
@@ -51,7 +54,8 @@ docs/adr/
 
 ## Lifecycle
 
-ADRs are append-only. A decision is never edited away or deleted — the trail is the point.
+An accepted ADR is never edited, except its status, and deleted only when consolidated (below);
+git keeps the trail.
 
 | Status | Meaning |
 |---|---|
@@ -63,6 +67,10 @@ ADRs are append-only. A decision is never edited away or deleted — the trail i
   nothing else in it does.
 - **Partial supersession** (one clause overturned) leaves the old ADR `Accepted` with a one-line
   note naming the clause and the successor.
+- **Consolidating:** once a topic has three or more partial supersessions, one new ADR restates
+  the rule in force and fully supersedes them. It keeps every reason still in force, each rejected
+  option included. The ADRs it supersedes are deleted in the same commit, links to them repointed;
+  their numbers are never reused.
 - A challenge that is resolved stays in the ADR as `## Challenge and resolution` — the reasoning that
   survived an attack is worth keeping.
 
