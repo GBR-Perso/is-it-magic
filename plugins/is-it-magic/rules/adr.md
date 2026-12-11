@@ -17,6 +17,7 @@ docs/adr/
 ```
 
 - One decision per file, numbered in the order taken, zero-padded to four digits, never renumbered.
+- Where a project's rules give its ADRs a letter prefix (`A0042-…`, to tell them from another repository's), the prefix is part of the id: write it in the file name and in every citation. The four digits stay.
 - The title states the decision, not the topic: `0042-an-spv-has-no-vendor-financing`, not `0042-spv`.
 
 ## When to write one
