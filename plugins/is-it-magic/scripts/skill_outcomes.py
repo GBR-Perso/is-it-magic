@@ -88,7 +88,7 @@ class Action:
 
 FILE_KEYS = {"schema", "machine", "recorded_on", "period", "history_from", "gaps", "runs", "questions"}
 RUN_KEYS = {"id", "skill", "repo", "date", "class", "reasons", "unsure", "closed", "judged"}
-QUESTION_KEYS = {"id", "run", "skill", "header", "kind", "outcome"}
+QUESTION_KEYS = {"id", "run", "skill", "header", "kind", "outcome", "answer"}
 GAP_KEYS = {"from", "to", "reason"}
 PERIOD_KEYS = {"from", "to"}
 
@@ -334,6 +334,11 @@ def question_outcome(question: dict, is_error: bool, answers) -> str:
     return Outcome.RECOMMENDED if (answers or {}).get(question["question"]) in recommended else Outcome.OTHER
 
 
+def chosen_answer(question: dict, is_error: bool, answers):
+    picked = None if is_error else (answers or {}).get(question["question"])
+    return short_hash(picked.replace(RECOMMENDED_MARK, "").strip()) if picked else None
+
+
 def extract_questions(run: Run) -> list:
     found = []
     for rec in run.session.recs[run.first : run.last + 1]:
@@ -348,6 +353,7 @@ def extract_questions(run: Run) -> list:
                     "skill": run.skill,
                     "header": question["header"],
                     "outcome": question_outcome(question, *result),
+                    "answer": chosen_answer(question, *result),
                 }
                 found.append((row, question))
     return found
@@ -534,6 +540,11 @@ def merge_file(existing: dict, ctx: Context, verdicts: dict, from_date, to_date:
         new_runs += ev.run.id not in prev
         updated += ev.run.id in prev and prev[ev.run.id] != row
         runs[ev.run.id] = row
+    for run in ctx.runs:
+        for row, _ in extract_questions(run):
+            old = questions.get(row["id"])
+            if old and "answer" not in old:
+                old["answer"] = row["answer"]
     history_from = ctx.history_from or existing.get("history_from")
     requested = from_date or None
     starts = (requested or history_from, (existing.get("period") or {}).get("from"))
@@ -637,15 +648,16 @@ def question_stats(rows: list) -> dict:
     outcomes = Counter(q["outcome"] for q in rows)
     classified = len(rows) - outcomes[Outcome.UNCLASSIFIABLE]
     recommended = outcomes[Outcome.RECOMMENDED]
-    flagged = (
-        classified > 0
-        and len(rows) >= FORMALITY_MIN_OCCURRENCES
-        and recommended * 100 > FORMALITY_RATE_PCT * classified
-    )
+    answers = Counter(q["answer"] for q in rows if q.get("answer"))
+    answered = sum(answers.values())
+    top_count = answers.most_common(1)[0][1] if answers else 0
+    flagged = answered >= FORMALITY_MIN_OCCURRENCES and top_count * 100 > FORMALITY_RATE_PCT * answered
     return {
         "occurrences": len(rows),
         "classifiable": classified > 0,
         "pct_recommended": pct(recommended, classified) if classified else None,
+        "answered": answered,
+        "pct_top_answer": pct(top_count, answered) if answered else None,
         "formality": flagged,
     }
 
@@ -668,7 +680,7 @@ def propose(skills: dict, questions: list) -> list:
         if q["formality"]:
             proposals.append({
                 "action": Action.DROP_QUESTION, "skill": q["skill"], "header": q["header"],
-                "pct_recommended": q["pct_recommended"],
+                "pct_top_answer": q["pct_top_answer"],
             })
     return proposals
 

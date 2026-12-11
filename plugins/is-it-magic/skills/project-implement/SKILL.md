@@ -189,6 +189,8 @@ If `$ARGUMENTS` is a non-empty string that does not start with a recognised mode
     - `Leave them, I'll review` → end.
     - `Commit as is` → run `/repo-commit`.
 
+    End there. Do not add a next-step question, and never offer or recommend a commit: the user reviews the diff first.
+
 ---
 
 ## Draft mode
@@ -244,6 +246,8 @@ If `$ARGUMENTS` is a non-empty string that does not start with a recognised mode
    - A reminder to review the diff before committing
 
 > Quick mode ends here — no confirmation prompt. Review the diff and commit when ready.
+
+Do not add a next-step question, and never offer or recommend a commit: the user reviews the diff first.
 
 **Never commit.** Always end here and leave the user to review and commit.
 

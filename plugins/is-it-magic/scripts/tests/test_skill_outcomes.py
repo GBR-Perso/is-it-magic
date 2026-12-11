@@ -151,11 +151,13 @@ class DetectionTests(TempCase):
         t.ask("C", error=True)
         t.ask("D", labels=["Yes", "No"])
         t.save(self.projects, "s1")
-        found = {row["header"]: row["outcome"] for row, _ in so.extract_questions(self.context().runs[0])}
-        self.assertEqual(found, {
+        rows = [row for row, _ in so.extract_questions(self.context().runs[0])]
+        self.assertEqual({row["header"]: row["outcome"] for row in rows}, {
             "A": so.Outcome.RECOMMENDED, "B": so.Outcome.OTHER,
             "C": so.Outcome.CANCELLED, "D": so.Outcome.UNCLASSIFIABLE,
         })
+        answers = {row["header"]: row["answer"] for row in rows}
+        self.assertEqual(answers, {"A": so.short_hash("Go"), "B": so.short_hash("Stop"), "C": None, "D": so.short_hash("Go")})
 
     def test_commit_detection(self) -> None:
         t = Transcript("app")
@@ -300,6 +302,18 @@ class ClassificationTests(TempCase):
         self.assertNotIn(SENTINEL.encode(), raw)
         headers = {q["header"] for q in self.data()["questions"]}
         self.assertEqual(headers, {PROPOSAL_HEADER, ROUTINE_HEADER})
+        self.assertNotIn(b'"Go"', raw)
+
+    def test_answers_backfilled_on_recorded_questions(self) -> None:
+        build_matrix(self.projects)
+        self.record()
+        path = so.outcomes_path(self.args())
+        old = self.data()
+        for q in old["questions"]:
+            del q["answer"]
+        path.write_text(json.dumps(old), encoding="utf-8")
+        self.record()
+        self.assertTrue(all("answer" in q for q in self.data()["questions"]))
 
     def test_idempotent_and_open_runs_update(self) -> None:
         build_matrix(self.projects)
@@ -358,13 +372,14 @@ def run_row(skill: str, cls: str = so.RunClass.UNAIDED, reasons: list | None = N
 
 
 def question_rows(header: str, recommended: int, other: int = 0, unclassifiable: int = 0) -> list:
-    outcomes = (
-        [so.Outcome.RECOMMENDED] * recommended + [so.Outcome.OTHER] * other
-        + [so.Outcome.UNCLASSIFIABLE] * unclassifiable
+    picks = (
+        [(so.Outcome.RECOMMENDED, "Go")] * recommended + [(so.Outcome.OTHER, "Stop")] * other
+        + [(so.Outcome.UNCLASSIFIABLE, None)] * unclassifiable
     )
     return [
-        {"id": f"{header}-{i}", "run": "x", "skill": "p:q", "header": header, "kind": so.Kind.ROUTINE, "outcome": o}
-        for i, o in enumerate(outcomes)
+        {"id": f"{header}-{i}", "run": "x", "skill": "p:q", "header": header, "kind": so.Kind.ROUTINE,
+         "outcome": o, "answer": a}
+        for i, (o, a) in enumerate(picks)
     ]
 
 
@@ -417,6 +432,22 @@ class ReportTests(TempCase):
         stats = {q["header"]: q for q in report["questions"]}
         self.assertFalse(stats["unclassifiable"]["classifiable"])
         self.assertEqual(stats["exact95"]["pct_recommended"], 95.0)
+
+    def test_varying_answer_is_not_a_formality_even_when_always_recommended(self) -> None:
+        rows = question_rows("Draft", 30)
+        for row in rows[:12]:
+            row["answer"] = "Implement"
+        report = self.report({"a": machine_file("a", "2026-11-14", [], rows, self.TWO_MONTHS)})
+        self.assertEqual(self.proposals(report, so.Action.DROP_QUESTION), [])
+        stats = report["questions"][0]
+        self.assertEqual((stats["pct_recommended"], stats["pct_top_answer"]), (100.0, 60.0))
+
+    def test_same_answer_without_recommendation_is_a_formality(self) -> None:
+        rows = question_rows("Push", 0, 0, 25)
+        for row in rows:
+            row["answer"] = "Push"
+        report = self.report({"a": machine_file("a", "2026-11-14", [], rows, self.TWO_MONTHS)})
+        self.assertEqual([p["header"] for p in self.proposals(report, so.Action.DROP_QUESTION)], ["Push"])
 
     def test_remove_or_merge_boundary(self) -> None:
         runs = [run_row("p:two", n=i) for i in range(4)] + [run_row("p:one", n=i) for i in range(3)]

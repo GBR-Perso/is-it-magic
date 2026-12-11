@@ -172,17 +172,22 @@ Present the full Decision Report to the user. Ensure the rationale in the Recomm
 After presenting the Decision Report, ask via `AskUserQuestion`:
 
 - Question: "The Decision Report is ready. What would you like to do next?"
-- Options — these four. When the Recommended Option is a change, keep the order below with `(Recommended)` on the full-pipeline option. **When the Recommended Option is to retain the status quo**, move `Stop here` to the top and give it the `(Recommended)` tag, and drop `(Recommended)` from the implement option — recommending action would contradict the decision.
-  - `Run /project-implement — full architect → dev → test → review pipeline (Recommended)`
-  - `Run /project-implement — draft, increment, or quick (I'll specify which)`
+- Options — these four, in this order:
+  - `Implement Option {N} (<title>) in <mode> mode` — the Recommended Option
+  - `Implement another option` — the user may type the option and mode directly via "Other" (e.g. "option 2, quick")
   - `Run /project-requirements first — produce a formal requirements document`
   - `Stop here — I'll act on this report when ready`
+- `<mode>` and the `(Recommended)` tag follow the size of the Recommended Option:
+  - Spans several areas → `(Recommended)` goes on `Run /project-requirements first`; `<mode>` is `full`.
+  - A small change within one area → `<mode>` is `quick`, or `increment` if it changes tested behaviour; `(Recommended)` on the first option.
+  - Otherwise → `<mode>` is `full`; `(Recommended)` on the first option.
+- **When the Recommended Option is to retain the status quo**, drop the first option, put `Stop here` first with the `(Recommended)` tag, and keep `Implement another option` — recommending action would contradict the decision.
 
 Behaviour:
-- Option 1 → invoke `/project-implement` with no mode argument (full pipeline).
-- Option 2 → ask which mode (the user may state `draft`, `increment`, or `quick` directly via the "Other" input), then invoke `/project-implement <mode>`.
-- Option 3 → invoke `/project-requirements`.
-- Option 4 → end the skill; the report remains in the conversation.
+- First option → invoke `/project-implement <mode>` (no argument for `full`) with the Recommended Option as the requirement.
+- `Implement another option` → ask which option, then which mode (`full`, `draft`, `increment`, `quick`), unless the answer already gave them; then invoke `/project-implement <mode>` with that option.
+- `Run /project-requirements first` → invoke `/project-requirements`.
+- `Stop here` → end the skill; the report remains in the conversation.
 
 This handoff offers to invoke another skill — selecting "Stop here" leaves everything untouched. The skill performs no file changes.
 

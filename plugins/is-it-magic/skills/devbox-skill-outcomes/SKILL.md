@@ -74,7 +74,7 @@ Run `report`, with `--dir` when given, and present, as tables:
 
 - per ISO week: runs, % unaided, % corrected, % abandoned — the weekly check;
 - per skill: runs per month and per week, % unaided, % corrected with top reasons, % abandoned, unsure count;
-- per question: occurrences, % recommended, formality flag (a question that cannot be classified is shown as "not classifiable");
+- per question: occurrences, % recommended, % most common answer, formality flag (the same answer picked over 95 % of at least 20 answered asks; a question with no "(Recommended)" option shows "not classifiable" for % recommended);
 - per machine: latest record date, period, gaps — so a stale machine is visible;
 - proposed actions.
 
