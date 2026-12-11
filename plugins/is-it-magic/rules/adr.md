@@ -26,6 +26,11 @@ docs/adr/
   project's goal / open-decisions doc.
 - One that a future session could plausibly reverse without knowing why it was chosen. A choice
   the code makes obvious needs no ADR.
+- Never for a temporary state: a phase of a multi-phase requirement, a gap the next phase closes,
+  or something left out for now. The requirement or the plan holds that; an ADR that the next
+  phase makes false is noise.
+- Never for work that is not pushed. An ADR records a decision the shared code already follows,
+  so it is written when that work ships, not while it is in progress.
 - In the repo whose code it governs. A decision only one app or component follows is an ADR in its
   own repo; the platform repo records it only when one of its own rules, skills or guardrails
   changes because of it.
