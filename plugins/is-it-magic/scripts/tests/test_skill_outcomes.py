@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -436,8 +437,10 @@ class ReportTests(TempCase):
 
 class EndToEndTests(TempCase):
     def run_cli(self, *argv: str, stdin: str = "") -> dict:
+        home = str(self.out.parent / "home")
         proc = subprocess.run(
             [sys.executable, "-I", str(SCRIPT), *argv], input=stdin, capture_output=True, text=True, check=True,
+            env={**os.environ, "USERPROFILE": home, "HOME": home},
         )
         return json.loads(proc.stdout)
 
@@ -452,6 +455,15 @@ class EndToEndTests(TempCase):
         report = self.run_cli("report", "--dir", str(self.out))
         self.assertIn("p:unaided", report["skills"])
         self.assertEqual(len(report["machines"]), 1)
+
+    def test_bare_run_uses_last_record_dir(self) -> None:
+        build_matrix(self.projects)
+        projects = ["--projects-dir", str(self.projects)]
+        self.run_cli("record", *projects, "--out-dir", str(self.out), stdin="{}")
+        summary = self.run_cli("record", *projects, stdin="{}")
+        self.assertEqual(Path(summary["file"]).parent, self.out)
+        self.assertFalse((self.out.parent / "home" / ".claude" / "skill-outcomes").exists())
+        self.assertEqual(len(self.run_cli("report")["machines"]), 1)
 
 
 if __name__ == "__main__":

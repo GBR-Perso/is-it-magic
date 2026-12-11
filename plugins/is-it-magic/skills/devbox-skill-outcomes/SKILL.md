@@ -11,7 +11,7 @@ Read and follow all rules in `${CLAUDE_PLUGIN_ROOT}/skills/shared/_ux-rules.md`.
 ## Guardrails
 
 - Never write conversation text, excerpts or question wording to any file. Excerpts exist only in the scan output you judge.
-- Never write outside the out-dir. The write needs no confirmation.
+- Never write outside the out-dir, except the script's own note of the out-dir. The write needs no confirmation.
 - Never publish or copy the file anywhere; the user moves it themselves.
 - Never add a question or step to any other skill.
 
@@ -19,12 +19,12 @@ Read and follow all rules in `${CLAUDE_PLUGIN_ROOT}/skills/shared/_ux-rules.md`.
 
 ```
 /devbox-skill-outcomes [record] [out-dir] [from] [to]
-/devbox-skill-outcomes report <dir>
+/devbox-skill-outcomes report [dir]
 ```
 
-No argument means `record` into the default folder (`~/.claude/skill-outcomes/`). `from` and `to` are `YYYY-MM-DD`.
+No argument means `record`. `from` and `to` are `YYYY-MM-DD`.
 
-The scan starts where the record file in `out-dir` ends. Once the file lives in a shared folder, pass that folder as `out-dir`; otherwise the whole history is judged again.
+A `record` given an `out-dir` remembers it on this machine; a later run without one, `report` included, uses it. With none ever given, the default is `~/.claude/skill-outcomes/`. The scan starts where the record file in that folder ends.
 
 ## Running the script
 
@@ -36,7 +36,7 @@ Use `python -I "${CLAUDE_PLUGIN_ROOT}/scripts/skill_outcomes.py" <command> …`.
 
 #### Step 1 — Scan
 
-Run `scan` with `--out-dir`, `--from` and `--to` when given. It writes nothing and prints JSON: `runs[]` (each with `followups[]` and an optional `rerun`) and `kinds[]`.
+Run `scan` with `--out-dir`, `--from` and `--to` when given; leave out what was not given. It writes nothing and prints JSON: `runs[]` (each with `followups[]` and an optional `rerun`) and `kinds[]`.
 
 #### Step 2 — Judge
 
@@ -64,13 +64,13 @@ Run `record` with the same options, piping on stdin:
 
 #### Step 4 — Print the result
 
-From the `record` summary print: file path, period, runs per class as a small table, unsure count, and any warnings. When `out-dir` is the default folder, end with: `Move this file into your shared folder yourself, then pass that folder as out-dir next time.`
+From the `record` summary print: file path, period, runs per class as a small table, unsure count, and any warnings. When the file is in `~/.claude/skill-outcomes/`, end with: `To share it, move it into your shared folder yourself, then run once with that folder as out-dir; later runs use it.`
 
 ---
 
 ### report
 
-Run `report --dir <dir>` and present, as tables:
+Run `report`, with `--dir` when given, and present, as tables:
 
 - per ISO week: runs, % unaided, % corrected, % abandoned — the weekly check;
 - per skill: runs per month and per week, % unaided, % corrected with top reasons, % abandoned, unsure count;

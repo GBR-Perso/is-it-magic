@@ -15,6 +15,7 @@ SCHEMA_VERSION = 1
 OUTCOMES_SUFFIX = ".skill-outcomes.json"
 DEFAULT_OUT_DIR = Path.home() / ".claude" / "skill-outcomes"
 DEFAULT_PROJECTS_DIR = Path.home() / ".claude" / "projects"
+REMEMBERED_DIR_FILE = Path.home() / ".claude" / "skill-outcomes-dir.txt"
 SUBAGENTS_DIR = "subagents"
 SKIPPED_LINE_PREFIX = '{"type":"api-request'
 WINDOWS_LONG_PATH_PREFIX = "\\\\?\\"
@@ -702,17 +703,35 @@ def build_parser() -> argparse.ArgumentParser:
     for name in ("scan", "record"):
         sub = commands.add_parser(name)
         sub.add_argument("--projects-dir", default=str(DEFAULT_PROJECTS_DIR))
-        sub.add_argument("--out-dir", default=str(DEFAULT_OUT_DIR))
+        sub.add_argument("--out-dir")
         sub.add_argument("--from", dest="from_date")
         sub.add_argument("--to")
-    commands.add_parser("report").add_argument("--dir", required=True)
+    commands.add_parser("report").add_argument("--dir")
     return parser
+
+
+def resolve_out_dir(given: str | None) -> str:
+    if given:
+        return given
+    if REMEMBERED_DIR_FILE.exists():
+        return REMEMBERED_DIR_FILE.read_text(encoding="utf-8").strip()
+    return str(DEFAULT_OUT_DIR)
 
 
 def main(argv=None) -> None:
     args = build_parser().parse_args(argv)
     handler = {"scan": scan_command, "record": record_command, "report": report_command}[args.command]
-    json.dump(handler(args), sys.stdout, indent=2)
+    if args.command == "report":
+        args.dir = resolve_out_dir(args.dir)
+        result = handler(args)
+    else:
+        given = args.out_dir
+        args.out_dir = resolve_out_dir(given)
+        result = handler(args)
+        if args.command == "record" and given:
+            REMEMBERED_DIR_FILE.parent.mkdir(parents=True, exist_ok=True)
+            REMEMBERED_DIR_FILE.write_text(given + "\n", encoding="utf-8")
+    json.dump(result, sys.stdout, indent=2)
     sys.stdout.write("\n")
 
 
