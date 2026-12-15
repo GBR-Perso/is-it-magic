@@ -62,3 +62,9 @@ assertion locks in markup rather than logic. Extract the logic into a composable
 it — which is the same direction the ~200–300 line split rule already pushes.
 
 **Governed layers**: Stores, Composables
+
+A component test, when one is written, covers behaviour the component owns: emitted events,
+conditional logic, the outcome of a user action. Never that a prop or slot renders or that a prop
+reaches a Quasar component. A component the test cannot mount is not tested by copying its logic into
+the test; extract the logic into a composable and test that. A service that only forwards to the
+generated API client gets no test of its own.

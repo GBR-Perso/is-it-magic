@@ -62,3 +62,13 @@ are developed test-first (RED → GREEN):
 3. Only once RED is confirmed does the developer implement the real behaviour, to GREEN.
 
 **Governed layers**: Domain, Application
+
+A behaviour is tested at one layer, the lowest that can show it:
+
+- Domain rules: Domain unit tests.
+- Validator rules: the validator's unit tests, one parameterised test per rule, not one test per
+  rejected value.
+- Integration tests: only what the real pipeline shows. Persistence and query translation, security and
+  data perimeter, atomicity, and one validation failure per command to prove the validator is wired.
+  Rules already tested below are not asserted again; per-column or per-option variants are one
+  parameterised test.

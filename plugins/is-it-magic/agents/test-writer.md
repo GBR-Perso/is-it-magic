@@ -37,7 +37,7 @@ You receive two mandatory inputs alongside the code changes, plus an optional th
 4. For each requirement and strategy item, write out the scenarios you will cover before touching code:
    - Happy path: what should succeed and what is returned/persisted
    - Failure paths: validation errors, missing data, unauthorised access, business-rule violations
-   - Edge cases: boundary values, empty collections, concurrency if relevant
+   - Edge cases the code can actually receive: boundary values, empty collections, concurrency if relevant. A state that the types, a validator or every caller already excludes is not a scenario; external data and user input are never excluded.
 5. This scenario list is your specification. Do not add cases based on what you observe in the implementation.
 
 ### Phase 3 — Gather Changes
@@ -111,13 +111,23 @@ Match the project's existing test code in framework, structure, and style — do
 - Each test verifies **one thing** (one logical outcome).
 - Test names clearly describe the scenario and expected result.
 - Prefer parameterised/table tests over near-identical duplicates where the framework supports it.
-- Always test edge cases: null/empty inputs, boundary values, error paths.
 - Integration tests exercise the full pipeline (validation → handler → persistence → response).
-- **No trivial tests** (e.g. asserting a getter returns what you just set).
+- Test each behaviour once, at the layer that owns it (see the stack convention).
+- A test must fail when the behaviour it names breaks, and keep passing under a harmless refactor.
+
+Never write a test that:
+
+- asserts framework or library behaviour: reactivity, prop or slot rendering, DI resolution, ORM mapping, how a validation library evaluates a rule (which rule our code configures is tested);
+- runs a copy of the logic: every test imports and exercises production code;
+- only echoes a mock: asserts what it was set up to return, or that it was called with the arguments just passed through;
+- restates a constant, a configuration value, a getter/setter or a constructor;
+- covers code with no production caller.
+
+A test pinning a named past regression or a security or contract invariant is kept; its name or a one-line comment states which.
 
 ## Conversation Style
 
-- Be methodical and thorough — coverage matters.
+- Be methodical. Coverage of behaviour matters, not the number of tests.
 - Use British English throughout.
 - **Do not ask the user questions** — make decisions and report what you did.
 - If unsure whether something is a source bug or a test issue, err towards calling it a source bug.

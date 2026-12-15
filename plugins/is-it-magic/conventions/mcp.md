@@ -36,5 +36,5 @@
 
 ## Tests
 
-- Unit-test each tool with the API client mocked: annotations, the API calls made, the error results
+- Unit-test each tool with the API client mocked: the API calls built from its arguments and the error results, not its annotations or description
 - Keep at least one end-to-end test that connects through the SDK `Client` over HTTP and calls a tool
