@@ -82,3 +82,11 @@ Comments are the exception. The code is the specification.
 
 - Read the surrounding code before changing it, and before proposing a change in another repo read its CLAUDE.md and what it imports (they don't load from outside the session's folder); check whether something already exists before adding it.
 - "It should work" is not done — build it, run it, and observe the behaviour you changed.
+
+## Running Tests
+
+A full suite run is expensive. Never repeat one to learn something the last run already told you.
+
+- Write every run's full output to a file, then read the failures from that file. Never re-run a suite only to get more output.
+- After filtering a run, check that the total test count dropped. If it didn't, the runner ignored the filter: fix the filter before running again.
+- When tests fail, re-run only those tests until they pass. Run the full suite once, at the end.
