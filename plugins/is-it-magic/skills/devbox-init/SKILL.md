@@ -1,10 +1,10 @@
 ---
 name: devbox-init
-description: "Set up this machine for the is-it-magic plugin — sync all plugin rules into ~/.claude/rules/ and enable favoured language LSPs in user settings. Idempotent; re-run to refresh."
+description: "Set up this machine for the is-it-magic plugin — sync all plugin rules into ~/.claude/rules/, enable favoured language LSPs in user settings, and check ~/.claude/contexts.json against this machine. Idempotent; re-run to refresh."
 disable-model-invocation: true
 ---
 
-Set up (or refresh) this machine for use with the is-it-magic plugin. Syncs all bundled plugin rules into `~/.claude/rules/` and ensures the favoured language LSP plugins are present in the user-level `~/.claude/settings.json`. Fully idempotent — re-run at any time after a plugin update to pull in the latest rules or settings.
+Set up (or refresh) this machine for use with the is-it-magic plugin. Syncs all bundled plugin rules into `~/.claude/rules/`, ensures the favoured language LSP plugins are present in the user-level `~/.claude/settings.json`, and checks the `~/.claude/contexts.json` manifest (read-only). Fully idempotent — re-run at any time after a plugin update to pull in the latest rules or settings.
 
 ## No-argument behaviour
 
@@ -215,7 +215,22 @@ If writing fails, record the failure and continue to Phase 3 (report the failure
 
 ---
 
-## Phase 3 — Summary
+## Phase 3 — Contexts check (read-only)
+
+The manifest `~/.claude/contexts.json` tells `repo-commit` and `az-query` which account belongs to each workspace folder. Its format is in `${CLAUDE_PLUGIN_ROOT}/skills/shared/_contexts-schema.md`. This phase never writes it.
+
+- **Missing**: report it, and tell the user to create it by hand from the schema's example.
+- **Present**: report schema errors (missing `name` or `path_globs`, both `github_org` and `github_user` set). Then, per entry:
+  - each `path_globs` pattern matches an existing folder;
+  - `ssh_alias`, when set, has a `Host <ssh_alias>` line in `~/.ssh/config`;
+  - `github_user`, when set, is a logged-in account in `gh auth status`; `github_org`, when set, answers `gh api orgs/<github_org>`;
+  - `commit_email`, when set, is the `user.email` git gives a repository under the folder (`git -C <repo> config user.email`). Test inside a repository: the `includeIf gitdir` blocks that usually set it apply only there.
+
+A failed check is a warning, never a stop.
+
+---
+
+## Phase 4 — Summary
 
 ```
 devbox-init — Complete
@@ -233,6 +248,9 @@ LSP enablement (<SETTINGS_FILE>):
   csharp-lsp@claude-plugins-official      — <added | already present>
   typescript-lsp@claude-plugins-official  — <added | already present>
   pyright-lsp@claude-plugins-official     — <added | already present>
+──────────────────────────────────────────────
+Contexts (<path to contexts.json> | missing):
+  <name>  — ok | <each warning>
 ──────────────────────────────────────────────
 ```
 
@@ -259,5 +277,5 @@ No rule files were written. See FAILED section above.
 - Never modify the source rules in `${CLAUDE_PLUGIN_ROOT}/rules/` — they are read-only for this skill.
 - Copy rule files verbatim only — no content transformation, no merge, no frontmatter stripping.
 - Non-interactive — never use `AskUserQuestion`. Proceed autonomously.
-- Writes nothing project-local — only `~/.claude/rules/` and `~/.claude/settings.json` are touched.
+- Writes nothing project-local — only `~/.claude/rules/` and `~/.claude/settings.json` are touched. `~/.claude/contexts.json` is read, never written.
 - **Warning**: any hand-edits made directly to files in `~/.claude/rules/` will be overwritten the next time this skill is run. The plugin is the source of truth.
