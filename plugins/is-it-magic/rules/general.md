@@ -41,14 +41,12 @@ Never work around a missing tool with a global install or an ad-hoc fetch — ad
 
 Applies to everything written: docs, requirements, artefacts, comments and replies. We are not writing a book.
 
-- Explaining: broad picture first, covering every point that matters. Leave the detail of each point for when the user asks.
-- Prefer bullet points to paragraphs. Explain with a concrete example rather than an abstract rule.
+- Simple question: one to three sentences. Explaining: the broad picture first, one line per point that matters; detail only when asked.
+- Several points: bullets, not paragraphs. Explain with a concrete example rather than an abstract rule.
 - Plain words. Normal technical terms are fine. Never invent labels or reach for a fancy word where a simple one works.
 - Short sentences, one idea each. No em dashes: use a full stop or brackets.
-- No flourish: no preamble, no "worth noting", no hedging, no analogy nobody asked for.
-- Lead with the content. No intro that restates the heading, table or diagram below it, and no closing recap.
-- Say each fact once. Never repeat what is already on the page.
-- Cut any sentence whose removal loses no information.
+- Lead with the content. No preamble, no intro that restates the heading, table or diagram below it, no closing recap, no hedging, no "worth noting", no analogy nobody asked for.
+- Say each fact once. Cut any sentence whose removal loses no information.
 - Report a change by its result, not by an inventory of what was cut or a "read it back, it's right" line.
 - Change only what was asked. A content problem found while editing is raised, never silently fixed.
 
