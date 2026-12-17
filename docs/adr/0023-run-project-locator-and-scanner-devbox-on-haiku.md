@@ -1,6 +1,6 @@
 # 0023. Run project-locator and scanner-devbox on Haiku
 
-**Status**: Accepted
+**Status**: Accepted. The `scanner-devbox` half lapsed 2026-12-17: the agent was removed with `devbox-scan-secrets` (see ADR-0013).
 **Date**: 2026-10-27
 **Amends**: [ADR-0015](0015-repin-the-reasoning-agents-to-sonnet.md)
 

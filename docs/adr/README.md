@@ -24,7 +24,7 @@ Where a decision post-dates the review, its own date says so.
 | [0010](0010-keep-skills-deterministic-state-machines.md) | Keep skills deterministic state machines | Accepted (conditional) | 2026-08-07 |
 | [0011](0011-author-reports-in-markdown.md) | Author reports in Markdown, not HTML | Accepted | 2026-08-07 |
 | [0012](0012-inherit-the-session-model-on-reasoning-agents.md) | Inherit the session model on the reasoning agents | Superseded by ADR-0015 | 2026-08-07 |
-| [0013](0013-scan-for-security-on-cadence-not-per-change.md) | Scan for security on cadence, not per change | Accepted | 2026-08-07 |
+| [0013](0013-scan-for-security-on-cadence-not-per-change.md) | Scan for security on cadence, not per change | Deprecated | 2026-08-07 |
 | [0014](0014-raise-correction-loop-budgets-to-three-passes.md) | Raise correction-loop budgets to three passes | Accepted | 2026-08-26 |
 | [0015](0015-repin-the-reasoning-agents-to-sonnet.md) | Repin the reasoning agents to Sonnet | Accepted | 2026-08-28 |
 | [0016](0016-bound-the-developer-per-gate-run-and-per-review-round.md) | Bound the developer per gate run and per review round | Accepted | 2026-08-28 |
@@ -47,11 +47,6 @@ Where a decision post-dates the review, its own date says so.
 | [0033](0033-end-implement-runs-without-a-question.md) | End implement runs without a question | Accepted | 2026-12-04 |
 
 ## What is not here
-
-Open questions with no decision yet taken remain a backlog in
-[`../anthropic-practices-gap-open-items.md`](../anthropic-practices-gap-open-items.md): items A3, A4,
-A5 (tooling), B1 to B5 (doctrine, which live in the `it--claude-rise-plugin` repo) and C1 (ritual).
-They are deliberately not written as `Proposed` ADRs, because nothing has been decided about them.
 
 Team-shape findings from the source article (two-pizza teams, a cap of two engineers per project) map
 onto nothing here: there is no team to reshape. They are out of scope rather than rejected.

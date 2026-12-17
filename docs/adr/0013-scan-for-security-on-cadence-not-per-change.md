@@ -1,6 +1,6 @@
 # 0013. Scan for security on cadence, not per change
 
-**Status**: Accepted
+**Status**: Deprecated (2026-12-17): `repo-security-scan` and its scanners were removed, never run on cadence. GitHub Dependabot is the ongoing control.
 **Date**: 2026-08-07
 
 ## Context

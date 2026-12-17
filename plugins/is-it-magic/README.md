@@ -6,8 +6,8 @@ General-purpose Claude Code plugin providing an AI-assisted development workflow
 
 | Component  | Count | Items                                                                                                                                                                                                                                                                                                                              |
 | ---------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Skills** | 18    | `devbox-init`, `project-investigate`, `project-decide`, `project-requirements`, `project-implement`, `project-upgrade-npm-safe`, `project-upgrade-nuget`, `apply-conventions`, `repo-commit`, `repo-git-env`, `repo-deploy`, `repo-security-scan`, `devbox-scan-secrets`, `devbox-set-context`, `devbox-skill-outcomes`, `az-query`, `explain`, `session-to-skill` |
-| **Agents** | 14    | `architect`, `developer`, `test-writer`, `reviewer-quality`, `reviewer-design`, `reviewer-perf`, `codebase-explorer`, `repo-archaeologist`, `project-locator`, `azure-investigator`, `scanner-secrets`, `scanner-injection`, `scanner-exposure`, `scanner-devbox`                            |
+| **Skills** | 16    | `devbox-init`, `project-investigate`, `project-decide`, `project-requirements`, `project-implement`, `project-upgrade-npm-safe`, `project-upgrade-nuget`, `apply-conventions`, `repo-commit`, `repo-git-env`, `repo-deploy`, `devbox-set-context`, `devbox-skill-outcomes`, `az-query`, `explain`, `session-to-skill` |
+| **Agents** | 10    | `architect`, `developer`, `test-writer`, `reviewer-quality`, `reviewer-design`, `reviewer-perf`, `codebase-explorer`, `repo-archaeologist`, `project-locator`, `azure-investigator`                            |
 | **Rules**  | 7     | `general`, `csharp-lang`, `typescript-lang`, `infra-lang`, `infra-naming`, `python-lang`, `adr` — synced to `~/.claude/rules/` by `/devbox-init`                                                                                                                                                                                                     |
 
 ---
@@ -68,7 +68,6 @@ This syncs all bundled plugin rules into `~/.claude/rules/` so they load globall
 | `/repo-commit`              | Stage, commit and push with a conventional-commit message, after confirming the push. No tests unless asked with `test` (CI runs them). Runs inline so it can flag files unrelated to the session. Generates a project's declared schema scripts when the commit adds migrations. In a plugin repo, validates and bumps each changed plugin's version. |
 | `/repo-git-env`             | Manage GitHub environment variables and secrets from a JSON config — validates, confirms, and applies via `gh`.          |
 | `/repo-deploy`              | Trigger GitHub Actions workflows via `workflow_dispatch`, then watch each run and report its result. Resolves shortnames (app, api, mcp, infra, all), gated by confirmation. `/repo-deploy qa` or `prod` releases the app: deploys only the parts changed since their last deploy there, infra first, stops on destroy; no question on qa, one on prod. Holds a QA/prod deploy until a project's declared schema script has been run. |
-| `/repo-security-scan`       | Scan a repo for secrets, injection vulnerabilities, and exposure risks via three parallel scanner agents. Read-only report. |
 | `/project-upgrade-npm-safe` | Upgrade a JS/TS project's npm dependencies to the latest stable with controlled risk — optionally align Node to Active LTS, bump safe minors and low-risk tooling majors, verify with the project's gates. Never commits. |
 | `/project-upgrade-nuget`    | Upgrade a .NET API's NuGet packages to their latest versions and verify with build + tests, holding back majors known-incompatible with the current framework. |
 
@@ -76,7 +75,6 @@ This syncs all bundled plugin rules into `~/.claude/rules/` so they load globall
 
 | Skill                  | Purpose                                                                                                              |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `/devbox-scan-secrets` | Audit the local dev machine for exposed secrets — writes a CSV report to `.claude/secret-audit-<date>.csv`.         |
 | `/devbox-set-context`  | Manage the user-level `contexts.json` manifest describing your GitHub/Azure accounts.                               |
 | `/devbox-skill-outcomes` | Record how skill runs ended on this machine into `<machine>.skill-outcomes.json` (weekly or monthly), or report across machines' files in chat. Publishes nothing. |
 | `/az-query`            | Read-only Azure lookups (app registrations, groups, Key Vault, resources) using natural language.                  |
@@ -103,7 +101,6 @@ Agents are spawned by skills (and can be invoked directly). Grouped by role:
 | ------------------------- | ---------------------------------------------------------------------------- |
 | **Implementation pipeline** | `architect`, `developer`, `test-writer`, `reviewer-quality`, `reviewer-design`, `reviewer-perf` |
 | **Investigation**         | `codebase-explorer`, `repo-archaeologist`, `project-locator`, `azure-investigator` |
-| **Security scanners**     | `scanner-secrets`, `scanner-injection`, `scanner-exposure`, `scanner-devbox` |
 
 ---
 
