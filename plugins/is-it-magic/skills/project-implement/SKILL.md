@@ -2,6 +2,9 @@
 name: project-implement
 description: >
   Implement a requirement or fix with configurable rigour.
+  Use whenever the user asks to change code: "implement", "build", "add", "fix it", "do it", "go ahead",
+  "let's do option 2", or approves a plan or decision from earlier in the conversation, even if they
+  never say "implement".
   Four modes:
   no arg or "full" = architect → developer → test → review pipeline (default);
   "draft" = architect + developer, no test loop, no review (fast iteration / POC);
@@ -9,9 +12,6 @@ description: >
   "increment" = developer + test loop, no architect, no review (tested change to live code).
   With no mode given, a small presentation fix is offered "direct": edited in the session, no agent.
   Never commits — always leaves the user to review the diff.
-  Use whenever the user asks to change code: "implement", "build", "add", "fix it", "do it", "go ahead",
-  "let's do option 2", or approves a plan or decision from earlier in the conversation, even if they
-  never say "implement".
 ---
 
 ## Important rules
