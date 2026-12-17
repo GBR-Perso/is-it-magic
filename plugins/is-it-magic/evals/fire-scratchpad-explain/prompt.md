@@ -1,5 +1,5 @@
 ---
-name: fire-explain
+name: fire-scratchpad-explain
 tags: [fires]
 max_turns: 3
 allowed_tools: [Skill, Read, Glob, Grep]
